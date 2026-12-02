@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="vi" style="font-family: Arial, Helvetica, sans-serif;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../../css/style.css">
+    <title>JavaScript DOM | Lessons 59–61</title>
+    <style>
+        .out { white-space: pre-line; }
+        .dom-tree { padding: 16px; overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-gray-50); font: 14px/1.8 Consolas, "Courier New", monospace; }
+        .dom-tree .branch { color: var(--color-gray-500); }
+        .demo-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+        .demo-item { padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 6px; }
+        .demo-item.is-selected { border-color: var(--color-black); background: var(--color-gray-100); }
+        .note { padding: 12px 16px; border-left: 3px solid var(--color-gray-500); background: var(--color-gray-50); }
+        .wide { width: min(100%, 360px); }
+    </style>
+    <script id="helper">
+const byId = id => document.getElementById(id);
+    </script>
+</head>
+
+<body class="lesson-page">
+    <a href="../../index.html">← Back to lessons</a>
+    <h1>JavaScript DOM</h1>
+    <p>
+        Mục lục:
+        <a href="#sec59">59. What is the DOM?</a> |
+        <a href="#sec60">60. Element selectors</a> |
+        <a href="#sec61">61. DOM navigation</a> |
+        <a href="#reference">Tổng kết & tài liệu</a>
+    </p>
+
+    <p>
+        Tài liệu này hệ thống hóa ba phần DOM trong video JavaScript Full Course (2024) của Bro Code:
+        giới thiệu DOM, lựa chọn phần tử và di chuyển trong cây DOM. Nội dung được bổ sung bằng
+        tài liệu HTML DOM của W3Schools. Trọng tâm là hiểu đúng mô hình, chọn đúng phần tử và truy
+        cập đúng quan hệ giữa các node.
+    </p>
+
+    <hr>
+    <h2 id="sec59">59. What is the DOM? (Document Object Model)</h2>
+
+    <div class="kn">
+        <ol>
+            <li><b>DOM là gì?</b> DOM là mô hình đối tượng của tài liệu. Khi trình duyệt tải HTML, nó phân tích mã HTML và xây dựng một cấu trúc dạng cây gồm các node (nút). JavaScript có thể truy cập cấu trúc này thông qua DOM API để đọc hoặc thay đổi nội dung, cấu trúc, thuộc tính và kiểu hiển thị của trang.</li>
+            <li><b>DOM không phải HTML source.</b> HTML là văn bản đầu vào; DOM là biểu diễn đối tượng mà trình duyệt tạo ra từ tài liệu đó. DOM có thể thay đổi trong lúc trang chạy mà không nhất thiết làm thay đổi tệp HTML ban đầu.</li>
+            <li><b>DOM không phải JavaScript.</b> DOM là một Web API / chuẩn giao diện. JavaScript là ngôn ngữ thường được dùng trong trình duyệt để thao tác với API này.</li>
+            <li><b>Vai trò của DOM:</b> tìm phần tử, đọc và thay đổi nội dung, thuộc tính, CSS; tạo hoặc xóa node; và phản hồi sự kiện từ người dùng.</li>
+        </ol>
+    </div>
+
+    <h3>59.1. DOM tree - cây DOM</h3>
+    <p>
+        Mỗi thành phần trong tài liệu được biểu diễn bằng một node. Quan hệ giữa các node có tính
+        phân cấp: node cha (parent), node con (child) và node anh em (sibling).
+    </p>
+
+    <div class="dom-tree">
+        <div>document <span class="branch">(Document node)</span></div>
+        <div>└── html <span class="branch">(Element node)</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;├── head <span class="branch">(Element node)</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;└── title <span class="branch">(Element node)</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── "DOM demo" <span class="branch">(Text node)</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;└── body <span class="branch">(Element node)</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── h1 <span class="branch">(Element node)</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;└── "Hello DOM" <span class="branch">(Text node)</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── p <span class="branch">(Element node)</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── "Learning JavaScript" <span class="branch">(Text node)</span></div>
+    </div>
+
+    <p>Với cây trên:</p>
+    <ul>
+        <li><code>document</code> là document node, đại diện cho toàn bộ tài liệu.</li>
+        <li><code>html</code> là phần tử gốc (root element) của tài liệu HTML.</li>
+        <li><code>head</code> và <code>body</code> là các phần tử con của <code>html</code>, đồng thời là node anh em của nhau.</li>
+        <li><code>h1</code> và <code>p</code> là node anh em vì có cùng node cha là <code>body</code>.</li>
+        <li>Văn bản nằm bên trong phần tử được biểu diễn bằng text node riêng.</li>
+    </ul>
+
+    <h3>59.2. Các loại node thường gặp</h3>
+    <table>
+        <thead><tr><th>Loại node</th><th><code>nodeType</code></th><th>Ví dụ</th></tr></thead>
+        <tbody>
+            <tr><td>Element node</td><td>1</td><td><code>&lt;p&gt;Hello&lt;/p&gt;</code></td></tr>
+            <tr><td>Attribute node</td><td>2</td><td>Thuộc tính <code>id="demo"</code> (cách biểu diễn node thuộc tính kiểu cũ; hiện nay thường thao tác thuộc tính qua API của Element)</td></tr>
+            <tr><td>Text node</td><td>3</td><td>Nội dung văn bản <code>Hello</code></td></tr>
+            <tr><td>Comment node</td><td>8</td><td><code>&lt;!-- comment --&gt;</code></td></tr>
+            <tr><td>Document node</td><td>9</td><td><code>document</code></td></tr>
+            <tr><td>Document type node</td><td>10</td><td><code>&lt;!DOCTYPE html&gt;</code></td></tr>
+        </tbody>
+    </table>
+    <p class="note">
+        Lưu ý: khoảng trắng và xuống dòng trong HTML cũng có thể tạo text node. Vì vậy
+        <code>childNodes</code> có thể chứa cả text node, comment node và element node.
+        Khi chỉ muốn duyệt các phần tử HTML, thường nên dùng <code>children</code>.
+    </p>
+
+    <h3>59.3. Điểm bắt đầu: đối tượng <code>document</code></h3>
+    <ul>
+        <li><code>window</code> đại diện cho cửa sổ / tab trình duyệt hiện tại.</li>
+        <li><code>window.document</code> là đối tượng tài liệu nằm trong cửa sổ đó.</li>
+        <li><code>document</code> là cách viết ngắn thường dùng trong JavaScript.</li>
+        <li><code>document.documentElement</code> truy cập phần tử gốc <code>&lt;html&gt;</code>.</li>
+        <li><code>document.head</code> và <code>document.body</code> truy cập lần lượt phần tử <code>&lt;head&gt;</code> và <code>&lt;body&gt;</code>.</li>
+    </ul>
+    <pre data-src="s59"></pre>
+    <div class="vd">
+        <button id="b59">Kiểm tra document</button>
+        <p id="o59" class="out"></p>
+    </div>
+    <script id="s59">
+byId("b59").addEventListener("click", () => {
+    byId("o59").textContent =
+        "document.nodeName = " + document.nodeName + "\n" +
+        "document.documentElement.tagName = " + document.documentElement.tagName + "\n" +
+        "document.head.tagName = " + document.head.tagName + "\n" +
+        "document.body.tagName = " + document.body.tagName + "\n" +
+        "document.title = " + document.title;
+});
+    </script>
+
+    <h3>59.4. DOM API: Methods và Properties</h3>
+    <ul>
+        <li><b>Method (phương thức)</b> là hành động có thể gọi, thường có dấu ngoặc đơn, ví dụ <code>document.getElementById("demo")</code>.</li>
+        <li><b>Property (thuộc tính)</b> là giá trị có thể đọc hoặc thiết lập, ví dụ <code>element.id</code>, <code>element.textContent</code>.</li>
+    </ul>
+    <pre>
+const element = document.getElementById("demo"); // getElementById() là method
+console.log(element.id);                          // id là property
+element.textContent = "Hello DOM";                // thay đổi property
+    </pre>
+
+    <hr>
+    <h2 id="sec60">60. Element selectors (Lựa chọn phần tử)</h2>
+
+    <div class="kn">
+        <ol>
+            <li><b>Nguyên tắc:</b> muốn thao tác với một phần tử HTML, trước hết phải tìm / chọn được phần tử đó từ <code>document</code> hoặc từ một phần tử cha.</li>
+            <li><b>Hai nhóm kết quả:</b> một số selector trả về một phần tử hoặc <code>null</code>; một số trả về tập hợp phần tử như <code>HTMLCollection</code> hoặc <code>NodeList</code>.</li>
+            <li><b>Chọn theo CSS selector:</b> <code>querySelector()</code> trả về phần tử đầu tiên khớp; <code>querySelectorAll()</code> trả về tất cả phần tử khớp.</li>
+            <li><b>Chọn đúng phạm vi:</b> có thể gọi selector trên <code>document</code> để tìm toàn trang, hoặc gọi trên một element cha để chỉ tìm trong nhánh con của element đó.</li>
+        </ol>
+    </div>
+
+    <h3>60.1. Các phương thức lựa chọn phổ biến</h3>
+    <table>
+        <thead><tr><th>Method</th><th>Cách chọn</th><th>Kết quả</th></tr></thead>
+        <tbody>
+            <tr><td><code>getElementById(id)</code></td><td>ID</td><td>Một Element hoặc <code>null</code></td></tr>
+            <tr><td><code>getElementsByClassName(name)</code></td><td>Tên class</td><td><code>HTMLCollection</code></td></tr>
+            <tr><td><code>getElementsByTagName(name)</code></td><td>Tên thẻ</td><td><code>HTMLCollection</code></td></tr>
+            <tr><td><code>getElementsByName(name)</code></td><td>Giá trị thuộc tính <code>name</code></td><td><code>NodeList</code></td></tr>
+            <tr><td><code>querySelector(selector)</code></td><td>CSS selector</td><td>Element đầu tiên hoặc <code>null</code></td></tr>
+            <tr><td><code>querySelectorAll(selector)</code></td><td>CSS selector</td><td>Static <code>NodeList</code></td></tr>
+        </tbody>
+    </table>
+
+    <h3>60.2. Ví dụ cú pháp selector</h3>
+    <pre>
+document.getElementById("title");
+document.getElementsByClassName("item");
+document.getElementsByTagName("p");
+document.getElementsByName("email");
+
+document.querySelector("#title");       // ID
+document.querySelector(".item");        // class
+document.querySelector("section p");    // p nằm trong section
+document.querySelectorAll(".item");     // tất cả phần tử có class item
+document.querySelectorAll("ul > li");   // các li là con trực tiếp của ul
+    </pre>
+    <p>
+        Với <code>querySelector()</code> và <code>querySelectorAll()</code>, cú pháp selector
+        gần như cú pháp CSS: <code>#id</code>, <code>.class</code>, <code>tag</code>,
+        selector hậu duệ, selector con trực tiếp, selector thuộc tính, v.v.
+    </p>
+
+    <h3>60.3. Thực hành: thử các selector</h3>
+    <p>Những phần tử bên dưới là dữ liệu mẫu để kiểm tra cách các phương thức tìm kiếm hoạt động.</p>
+    <div class="vd">
+        <div id="selector-sample">
+            <p id="selector-title">DOM selector demo</p>
+            <div class="demo-list">
+                <span class="demo-item product">Keyboard</span>
+                <span class="demo-item product">Mouse</span>
+                <span class="demo-item product featured">Monitor</span>
+            </div>
+            <label> <input type="text" name="sample-field" value="Input A"> Trường A </label>
+            <label> <input type="text" name="sample-field" value="Input B"> Trường B </label>
+        </div>
+        <div class="demo-list">
+            <button id="sel1">getElementById</button>
+            <button id="sel2">getElementsByClassName</button>
+            <button id="sel3">getElementsByTagName</button>
+            <button id="sel4">getElementsByName</button>
+            <button id="sel5">querySelector</button>
+            <button id="sel6">querySelectorAll</button>
+        </div>
+        <p id="selector-output" class="out"></p>
+    </div>
+    <pre data-src="s60"></pre>
+    <script id="s60">
+const sample = byId("selector-sample");
+const output60 = byId("selector-output");
+
+byId("sel1").addEventListener("click", () => {
+    const element = document.getElementById("selector-title");
+    output60.textContent = "getElementById('selector-title')\n" +
+        "Tìm thấy: " + element.textContent;
+});
+
+byId("sel2").addEventListener("click", () => {
+    const elements = sample.getElementsByClassName("product");
+    output60.textContent = "getElementsByClassName('product')\n" +
+        "Số phần tử: " + elements.length + "\n" +
+        Array.from(elements, element => element.textContent).join(", ");
+});
+
+byId("sel3").addEventListener("click", () => {
+    const elements = sample.getElementsByTagName("span");
+    output60.textContent = "getElementsByTagName('span')\n" +
+        "Số phần tử: " + elements.length + "\n" +
+        Array.from(elements, element => element.textContent).join(", ");
+});
+
+byId("sel4").addEventListener("click", () => {
+    const elements = sample.getElementsByName("sample-field");
+    output60.textContent = "getElementsByName('sample-field')\n" +
+        "Số phần tử: " + elements.length + "\n" +
+        Array.from(elements, element => element.value).join(", ");
+});
+
+byId("sel5").addEventListener("click", () => {
+    const element = sample.querySelector(".featured");
+    output60.textContent = "querySelector('.featured')\n" +
+        "Phần tử đầu tiên khớp: " + element.textContent;
+});
+
+byId("sel6").addEventListener("click", () => {
+    const elements = sample.querySelectorAll(".product");
+    output60.textContent = "querySelectorAll('.product')\n" +
+        "Số phần tử: " + elements.length + "\n" +
+        Array.from(elements, element => element.textContent).join(", ");
+});
+    </script>
+
+    <h3>60.4. HTMLCollection và NodeList</h3>
+    <table>
+        <thead><tr><th>Đặc điểm</th><th>HTMLCollection</th><th>NodeList</th></tr></thead>
+        <tbody>
+            <tr><td>Ví dụ tạo ra</td><td><code>getElementsByClassName()</code>, <code>getElementsByTagName()</code></td><td><code>querySelectorAll()</code>, <code>childNodes</code></td></tr>
+            <tr><td>Live hay static</td><td>Live: tự cập nhật khi DOM thay đổi</td><td>Tùy API; <code>querySelectorAll()</code> trả static NodeList, <code>childNodes</code> là live NodeList</td></tr>
+            <tr><td>Truy cập phần tử</td><td><code>collection[0]</code>, <code>collection.item(0)</code></td><td><code>list[0]</code>, <code>list.item(0)</code></td></tr>
+            <tr><td>Duyệt</td><td>Có thể dùng vòng lặp; chuyển sang array bằng <code>Array.from()</code></td><td>NodeList thường có <code>forEach()</code>; có thể chuyển bằng <code>Array.from()</code></td></tr>
+        </tbody>
+    </table>
+    <p class="note">
+        Đừng kết luận rằng mọi NodeList đều static. Tính live hay static phụ thuộc vào phương thức
+        tạo ra collection. Đặc biệt, <code>querySelectorAll()</code> trả về static NodeList.
+    </p>
+
+    <h3>60.5. Chọn phần tử trong một vùng cụ thể</h3>
+    <pre>
+const card = document.querySelector(".card");
+
+// Chỉ tìm các phần tử bên trong card
+const heading = card.querySelector("h2");
+const buttons = card.querySelectorAll("button");
+    </pre>
+    <p>
+        Cách này hữu ích khi trang có nhiều component lặp lại. Thay vì tìm trên toàn bộ
+        <code>document</code>, hãy giới hạn truy vấn trong container cần thao tác.
+    </p>
+
+    <h3>60.6. Lỗi thường gặp</h3>
+    <ul>
+        <li>Quên dấu <code>#</code> khi chọn ID bằng <code>querySelector("#myId")</code>, hoặc quên dấu <code>.</code> khi chọn class bằng <code>querySelector(".myClass")</code>.</li>
+        <li>Dùng <code>getElementById(".myId")</code>. Phương thức này nhận ID thuần, không có dấu <code>#</code>.</li>
+        <li>Gọi property trên kết quả <code>null</code> vì selector không tìm thấy phần tử.</li>
+        <li>Nhầm một collection với một Element. Ví dụ <code>getElementsByClassName()</code> trả về tập hợp, không phải một phần tử duy nhất.</li>
+        <li>Truy cập DOM trước khi phần tử được trình duyệt phân tích. Có thể đặt script với thuộc tính <code>defer</code>, đặt script phù hợp ở cuối body, hoặc đợi sự kiện <code>DOMContentLoaded</code>.</li>
+    </ul>
+    <pre>
+document.addEventListener("DOMContentLoaded", () => {
+    const title = document.getElementById("title");
+    console.log(title);
+});
+    </pre>
+
+    <hr>
+    <h2 id="sec61">61. DOM navigation (Di chuyển trong cây DOM)</h2>
+
+    <div class="kn">
+        <ol>
+            <li><b>DOM navigation / traversal</b> là kỹ thuật di chuyển giữa các node dựa trên quan hệ cha, con và anh em.</li>
+            <li><b>Element navigation</b> chỉ đi qua các phần tử HTML, bỏ qua text node và comment node. Đây thường là lựa chọn thuận tiện khi xử lý giao diện.</li>
+            <li><b>Node navigation</b> đi qua mọi loại node, bao gồm text node và comment node. Cần chú ý khoảng trắng / xuống dòng trong HTML.</li>
+            <li><b>Không giả định cấu trúc cố định:</b> nếu HTML thay đổi, vị trí phần tử có thể thay đổi. Ưu tiên selector rõ ràng hoặc kiểm tra node tồn tại trước khi truy cập sâu.</li>
+        </ol>
+    </div>
+
+    <h3>61.1. Sơ đồ quan hệ giữa các phần tử</h3>
+    <pre>
+                  parent
+                 /      \
+          previous      next
+          sibling      sibling
+                 \      /
+                  current
+                     |
+                   child
+    </pre>
+    <p>
+        Ví dụ: trong danh sách <code>ul</code> có ba phần tử <code>li</code>, mỗi <code>li</code>
+        có cùng parent là <code>ul</code>; chúng là sibling của nhau.
+    </p>
+
+    <h3>61.2. Các property navigation quan trọng</h3>
+    <table>
+        <thead><tr><th>Property</th><th>Ý nghĩa</th><th>Loại node</th></tr></thead>
+        <tbody>
+            <tr><td><code>parentElement</code></td><td>Phần tử cha</td><td>Element</td></tr>
+            <tr><td><code>parentNode</code></td><td>Node cha</td><td>Mọi loại node</td></tr>
+            <tr><td><code>children</code></td><td>Tập hợp phần tử con trực tiếp</td><td>Element</td></tr>
+            <tr><td><code>childNodes</code></td><td>Tập hợp node con trực tiếp, gồm cả text/comment</td><td>Node</td></tr>
+            <tr><td><code>firstElementChild</code> / <code>lastElementChild</code></td><td>Phần tử con đầu tiên / cuối cùng</td><td>Element</td></tr>
+            <tr><td><code>firstChild</code> / <code>lastChild</code></td><td>Node con đầu tiên / cuối cùng</td><td>Node</td></tr>
+            <tr><td><code>nextElementSibling</code> / <code>previousElementSibling</code></td><td>Phần tử anh em kế tiếp / trước đó</td><td>Element</td></tr>
+            <tr><td><code>nextSibling</code> / <code>previousSibling</code></td><td>Node anh em kế tiếp / trước đó</td><td>Node</td></tr>
+        </tbody>
+    </table>
+
+    <h3>61.3. Ví dụ cú pháp</h3>
+    <pre>
+const list = document.querySelector("ul");
+
+list.parentElement;          // phần tử cha của ul
+list.children;               // các li con trực tiếp
+list.firstElementChild;      // li đầu tiên
+list.lastElementChild;       // li cuối cùng
+
+const firstItem = list.firstElementChild;
+firstItem.nextElementSibling;       // li kế tiếp
+firstItem.parentElement;            // quay lại ul
+
+// Node-level navigation:
+list.childNodes;             // có thể gồm text node do xuống dòng
+list.firstChild;             // có thể là text node
+    </pre>
+
+    <h3>61.4. Thực hành: duyệt cây DOM</h3>
+    <div class="vd">
+        <div id="nav-demo">
+            <h3 id="nav-heading">Danh sách thiết bị</h3>
+            <ul id="nav-list">
+                <li id="nav-keyboard">Keyboard</li>
+                <li id="nav-mouse">Mouse</li>
+                <li id="nav-monitor">Monitor</li>
+            </ul>
+        </div>
+        <div class="demo-list">
+            <button id="nav-parent">parentElement</button>
+            <button id="nav-children">children</button>
+            <button id="nav-first">firstElementChild</button>
+            <button id="nav-next">nextElementSibling</button>
+            <button id="nav-node">childNodes</button>
+        </div>
+        <p id="nav-output" class="out"></p>
+    </div>
+    <pre data-src="s61"></pre>
+    <script id="s61">
+const navList = byId("nav-list");
+const navOutput = byId("nav-output");
+
+byId("nav-parent").addEventListener("click", () => {
+    navOutput.textContent =
+        "navList.parentElement.tagName = " + navList.parentElement.tagName + "\n" +
+        "navList.parentElement.id = " + navList.parentElement.id;
+});
+
+byId("nav-children").addEventListener("click", () => {
+    navOutput.textContent =
+        "navList.children.length = " + navList.children.length + "\n" +
+        "Các phần tử con: " +
+        Array.from(navList.children, element => element.textContent).join(", ");
+});
+
+byId("nav-first").addEventListener("click", () => {
+    const first = navList.firstElementChild;
+    navOutput.textContent =
+        "Phần tử đầu tiên: " + first.textContent + "\n" +
+        "ID: " + first.id;
+});
+
+byId("nav-next").addEventListener("click", () => {
+    const first = navList.firstElementChild;
+    const next = first.nextElementSibling;
+    navOutput.textContent =
+        "Phần tử đầu: " + first.textContent + "\n" +
+        "nextElementSibling: " + next.textContent;
+});
+
+byId("nav-node").addEventListener("click", () => {
+    const nodes = navList.childNodes;
+    navOutput.textContent =
+        "childNodes.length = " + nodes.length + "\n" +
+        Array.from(nodes, node =>
+            node.nodeName + " | nodeType = " + node.nodeType +
+            (node.nodeType === Node.TEXT_NODE ? " | text = " + JSON.stringify(node.textContent) : "")
+        ).join("\n");
+});
+    </script>
+
+    <h3>61.5. <code>nodeName</code>, <code>nodeValue</code> và <code>nodeType</code></h3>
+    <ul>
+        <li><code>nodeName</code>: tên của node. Với element node, tên thường được trả về ở dạng chữ in hoa (ví dụ <code>DIV</code>); text node có tên <code>#text</code>; document node có tên <code>#document</code>.</li>
+        <li><code>nodeValue</code>: giá trị của node. Với text node, đây là nội dung văn bản; với element node, giá trị thường là <code>null</code>.</li>
+        <li><code>nodeType</code>: mã số biểu thị loại node, ví dụ element là <code>1</code>, text là <code>3</code>, document là <code>9</code>.</li>
+    </ul>
+    <pre>
+const heading = document.querySelector("h1");
+
+console.log(heading.nodeName);  // H1
+console.log(heading.nodeType);  // 1
+console.log(heading.nodeValue); // null
+
+console.log(heading.firstChild.nodeName);  // #text
+console.log(heading.firstChild.nodeType);  // 3
+console.log(heading.firstChild.nodeValue); // nội dung chữ trong h1
+    </pre>
+
+    <h3>61.6. <code>document.body</code> và <code>document.documentElement</code></h3>
+    <pre>
+document.body;                 // phần tử body
+document.documentElement;      // phần tử html
+
+document.body.children;        // các element con trực tiếp của body
+document.documentElement.children; // head và body
+    </pre>
+
+    <h3>61.7. Chọn Element hay Node?</h3>
+    <table>
+        <thead><tr><th>Nhu cầu</th><th>Nên dùng</th><th>Lý do</th></tr></thead>
+        <tbody>
+            <tr><td>Duyệt các thẻ con</td><td><code>children</code></td><td>Bỏ qua text node và comment node</td></tr>
+            <tr><td>Lấy thẻ con đầu tiên</td><td><code>firstElementChild</code></td><td>Đảm bảo nhận Element nếu có</td></tr>
+            <tr><td>Lấy thẻ anh em kế tiếp</td><td><code>nextElementSibling</code></td><td>Không bị ảnh hưởng bởi xuống dòng / khoảng trắng</td></tr>
+            <tr><td>Cần kiểm tra mọi node</td><td><code>childNodes</code>, <code>firstChild</code>, <code>nextSibling</code></td><td>Giữ cả text node và comment node</td></tr>
+        </tbody>
+    </table>
+
+    <h3>61.8. Lỗi thường gặp</h3>
+    <ul>
+        <li>Cho rằng <code>firstChild</code> luôn là phần tử HTML. Nếu HTML có xuống dòng sau thẻ mở, node đầu tiên có thể là text node chứa khoảng trắng.</li>
+        <li>Dùng <code>parentElement</code> hoặc <code>nextElementSibling</code> mà không kiểm tra kết quả có phải <code>null</code> hay không.</li>
+        <li>Nhầm <code>children</code> với <code>childNodes</code>. Một bên chỉ chứa element, bên còn lại chứa tất cả node con.</li>
+        <li>Dùng <code>nextSibling</code> khi mục tiêu là phần tử HTML kế tiếp. Trong trường hợp này, dùng <code>nextElementSibling</code> rõ ràng hơn.</li>
+    </ul>
+    <pre>
+const item = document.querySelector(".item");
+const nextItem = item?.nextElementSibling;
+
+if (nextItem) {
+    console.log(nextItem.textContent);
+} else {
+    console.log("Không có phần tử anh em kế tiếp.");
+}
+    </pre>
+
+    <hr>
+    <h2 id="reference">Tổng kết và tài liệu tham khảo</h2>
+    <h3>Kiến thức cần nắm</h3>
+    <ol>
+        <li>DOM là mô hình đối tượng dạng cây mà trình duyệt xây dựng từ tài liệu HTML.</li>
+        <li><code>document</code> là điểm truy cập chính để tìm kiếm và thao tác với tài liệu.</li>
+        <li><code>getElementById()</code>, <code>querySelector()</code> phù hợp khi cần một phần tử; các phương thức dạng <code>getElementsBy...</code> hoặc <code>querySelectorAll()</code> dùng khi cần tập hợp phần tử.</li>
+        <li><code>HTMLCollection</code> là live collection; <code>querySelectorAll()</code> trả về static NodeList. Không phải mọi NodeList đều static.</li>
+        <li>Dùng <code>children</code>, <code>firstElementChild</code>, <code>nextElementSibling</code> khi chỉ muốn duyệt element; dùng <code>childNodes</code>, <code>firstChild</code>, <code>nextSibling</code> khi cần mọi node.</li>
+        <li>Luôn kiểm tra kết quả selector hoặc quan hệ navigation có thể là <code>null</code> trước khi truy cập sâu.</li>
+    </ol>
+
+    <h3>Tài liệu gốc</h3>
+    <ul>
+        <li>Video: <a href="https://www.youtube.com/watch?v=lfmg-EJ8gm4&t=8h9m26s" target="_blank" rel="noopener">Bro Code – JavaScript Full Course (2024), mục 59: What is the DOM?</a></li>
+        <li>Video: <a href="https://www.youtube.com/watch?v=lfmg-EJ8gm4&t=8h14m26s" target="_blank" rel="noopener">Mục 60: Element selectors</a></li>
+        <li>Video: <a href="https://www.youtube.com/watch?v=lfmg-EJ8gm4&t=8h32m4s" target="_blank" rel="noopener">Mục 61: DOM navigation</a></li>
+        <li>W3Schools: <a href="https://www.w3schools.com/js/js_htmldom.asp" target="_blank" rel="noopener">JavaScript HTML DOM</a></li>
+        <li>W3Schools: <a href="https://www.w3schools.com/js/js_htmldom_document.asp" target="_blank" rel="noopener">HTML DOM Document</a></li>
+        <li>W3Schools: <a href="https://www.w3schools.com/js/js_htmldom_navigation.asp" target="_blank" rel="noopener">JavaScript HTML DOM Navigation</a></li>
+        <li>W3Schools: <a href="https://www.w3schools.com/js/js_htmldom_methods.asp" target="_blank" rel="noopener">HTML DOM API and Methods</a></li>
+    </ul>
+</body>
+</html>

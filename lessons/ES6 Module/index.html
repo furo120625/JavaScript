@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="vi" style="font-family: Arial, Helvetica, sans-serif;">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../../css/style.css">
+<title>JavaScript ES6 Modules</title>
+<script id="helper">
+const byId = id => document.getElementById(id);
+</script>
+</head>
+
+<body class="lesson-page">
+    <a href="../../index.html">← Back to lessons</a>
+    <h1>JavaScript ES6 Modules</h1>
+    <p>
+        Mục lục:
+        <a href="#sec1">Modules</a> |
+        <a href="#sec2">Named Export</a> |
+        <a href="#sec3">Import</a> |
+        <a href="#sec4">Default Export</a> |
+        <a href="#sec5">Module trong trình duyệt</a> |
+        <a href="#sec6">Lưu ý</a> |
+        <a href="#sec7">Thực hành</a>
+    </p>
+
+    <p>Hàm trợ giúp dùng chung:</p>
+    <pre data-src="helper"></pre>
+
+<hr>
+<h2 id="sec1">1. ES6 Modules</h2>
+    <div class="kn"><ol>
+        <li><b>Định nghĩa:</b> Module là một file JavaScript bên ngoài chứa code có thể tái sử dụng và được import vào những file JavaScript khác. Module có thể chứa biến, hằng số, function, class, object...</li>
+        <li><b>Mục đích:</b> chia một chương trình lớn thành nhiều file nhỏ theo từng nhiệm vụ; tránh viết lại cùng một đoạn code; giúp code dễ đọc, bảo trì và tái sử dụng.</li>
+        <li><b>Ví dụ:</b> thay vì đặt tất cả phép tính, xử lý người dùng và giao diện trong một file <code>index.js</code>, ta tách phần toán học sang <code>mathUtil.js</code>. File chính chỉ cần import những gì nó sử dụng.</li>
+        <li><b>Hai từ khóa cốt lõi:</b> <code>export</code> đưa thành phần ra khỏi module; <code>import</code> nhận thành phần từ module khác.</li>
+    </ol></div>
+
+    <h3>- Ví dụ 1.1: Một chương trình không dùng Modules</h3>
+    <p>Tất cả code nằm trong cùng một file. Khi dự án lớn dần, file này sẽ chứa quá nhiều nhiệm vụ.</p>
+    <div class="vd">
+    <pre data-src="s1"></pre>
+    <script type="text/plain" id="s1">
+// index.js
+
+const PI = 3.14159;
+
+function getCircumference(radius) {
+    return 2 * PI * radius;
+}
+
+function getArea(radius) {
+    return PI * radius * radius;
+}
+
+function getVolume(radius) {
+    return 4 / 3 * PI * radius ** 3;
+}
+
+console.log(getCircumference(10));
+console.log(getArea(10));
+console.log(getVolume(10));
+    </script>
+    </div>
+
+    <h3>- Ví dụ 1.2: Chia chương trình thành các Modules</h3>
+    <p>Ta chuyển phần toán học sang một file riêng. <code>index.js</code> không cần tự định nghĩa lại các hàm đó.</p>
+    <pre data-src="s2"></pre>
+    <script type="text/plain" id="s2">
+project/
+│
+├── index.html
+├── index.js
+└── mathUtil.js
+    </script>
+
+    <div class="kn">
+        <ol>
+            <li><code>mathUtil.js</code>: module chứa hằng số và các hàm toán học.</li>
+            <li><code>index.js</code>: file chính, sử dụng những thành phần được cung cấp bởi <code>mathUtil.js</code>.</li>
+            <li><code>index.html</code>: nạp file JavaScript chính bằng <code>&lt;script type="module"&gt;</code>.</li>
+        </ol>
+    </div>
+
+<hr>
+<h2 id="sec2">2. Export - Đưa dữ liệu ra khỏi Module</h2>
+    <div class="kn"><ol>
+        <li><b>Định nghĩa:</b> <code>export</code> cho phép một module công khai biến, hằng số, function hoặc class để module khác có thể import và sử dụng.</li>
+        <li><b>Named export:</b> một module có thể có nhiều named export. Khi import, thông thường phải dùng đúng tên đã export.</li>
+        <li><b>Có hai cách viết phổ biến:</b> export ngay tại lúc khai báo hoặc khai báo trước rồi export thành một danh sách ở cuối file.</li>
+        <li><b>Lưu ý:</b> khai báo một biến/function trong file không tự động làm nó trở thành thành phần có thể import từ file khác. Phải export nó.</li>
+    </ol></div>
+
+    <h3>- Ví dụ 2.1: Export ngay tại lúc khai báo</h3>
+    <pre data-src="s3"></pre>
+    <script type="text/plain" id="s3">
+// mathUtil.js
+
+export const PI = 3.14159;
+
+export function getCircumference(radius) {
+    return 2 * PI * radius;
+}
+
+export function getArea(radius) {
+    return PI * radius * radius;
+}
+
+export function getVolume(radius) {
+    return 4 / 3 * PI * radius ** 3;
+}
+    </script>
+    <p>Ở đây, <code>PI</code>, <code>getCircumference</code>, <code>getArea</code> và <code>getVolume</code> đều là named exports.</p>
+
+    <h3>- Ví dụ 2.2: Export theo danh sách</h3>
+    <p>Có thể khai báo các thành phần bình thường trước, sau đó export chúng ở cuối file.</p>
+    <pre data-src="s4"></pre>
+    <script type="text/plain" id="s4">
+// mathUtil.js
+
+const PI = 3.14159;
+
+function getCircumference(radius) {
+    return 2 * PI * radius;
+}
+
+function getArea(radius) {
+    return PI * radius * radius;
+}
+
+function getVolume(radius) {
+    return 4 / 3 * PI * radius ** 3;
+}
+
+export {
+    PI,
+    getCircumference,
+    getArea,
+    getVolume
+};
+    </script>
+
+    <div class="vd">
+        <b>Phân biệt hai cách:</b>
+        <ul>
+            <li><code>export const PI = ...</code>: khai báo và export cùng lúc.</li>
+            <li><code>export { PI, getArea }</code>: export những tên đã được khai báo trước đó.</li>
+        </ul>
+        Cả hai cách đều tạo ra named exports. Không cần export lại một thành phần nếu nó đã được export ở nơi khai báo.
+    </div>
+
+<hr>
+<h2 id="sec3">3. Import - Nhận dữ liệu từ Module khác</h2>
+    <div class="kn"><ol>
+        <li><b>Định nghĩa:</b> <code>import</code> cho phép file hiện tại sử dụng những thành phần mà module khác đã export.</li>
+        <li><b>Cú pháp:</b> <code>import { tenThanhPhan } from "./ten-file.js";</code></li>
+        <li><b>Đường dẫn:</b> <code>./</code> chỉ thư mục hiện tại; <code>../</code> đi lên thư mục cha. Với đường dẫn tương đối trong trình duyệt, cần ghi rõ phần mở rộng như <code>.js</code>.</li>
+        <li><b>Named import:</b> tên trong dấu ngoặc nhọn phải khớp với tên named export. Có thể import một, nhiều hoặc tất cả named exports.</li>
+    </ol></div>
+
+    <h3>- Ví dụ 3.1: Import các thành phần từ mathUtil.js</h3>
+    <pre data-src="s5"></pre>
+    <script type="text/plain" id="s5">
+// index.js
+
+import {
+    PI,
+    getCircumference,
+    getArea,
+    getVolume
+} from "./mathUtil.js";
+
+console.log(PI);
+
+const circumference = getCircumference(10);
+const area = getArea(10);
+const volume = getVolume(10);
+
+console.log(`${circumference.toFixed(2)} cm`);
+console.log(`${area.toFixed(2)} cm²`);
+console.log(`${volume.toFixed(2)} cm³`);
+    </script>
+
+    <p>Kết quả với bán kính <code>10</code>:</p>
+    <pre data-src="s6"></pre>
+    <script type="text/plain" id="s6">
+3.14159
+62.83 cm
+314.16 cm²
+4188.79 cm³
+    </script>
+
+    <h3>- Ví dụ 3.2: Chỉ import những gì cần sử dụng</h3>
+    <p>Không bắt buộc phải import tất cả named exports của một module.</p>
+    <pre data-src="s7"></pre>
+    <script type="text/plain" id="s7">
+// index.js
+
+import { PI, getArea } from "./mathUtil.js";
+
+console.log(PI);
+console.log(getArea(5));
+    </script>
+
+    <h3>- Ví dụ 3.3: Đổi tên khi import bằng <code>as</code></h3>
+    <p>Nếu tên được import bị trùng với một biến khác trong file hiện tại, ta có thể đặt bí danh (alias).</p>
+    <pre data-src="s8"></pre>
+    <script type="text/plain" id="s8">
+// mathUtil.js
+export function getArea(radius) {
+    return Math.PI * radius * radius;
+}
+
+// index.js
+import { getArea as calculateArea } from "./mathUtil.js";
+
+const getArea = "This is a local variable";
+
+console.log(getArea);               // This is a local variable
+console.log(calculateArea(5));      // 78.5398...
+    </script>
+
+    <h3>- Ví dụ 3.4: Import toàn bộ named exports bằng <code>* as</code></h3>
+    <p>Thay vì lấy từng thành phần riêng lẻ, có thể gom các named exports vào một object namespace.</p>
+    <pre data-src="s9"></pre>
+    <script type="text/plain" id="s9">
+// index.js
+
+import * as MathUtil from "./mathUtil.js";
+
+console.log(MathUtil.PI);
+console.log(MathUtil.getArea(5));
+console.log(MathUtil.getCircumference(5));
+    </script>
+    <p><code>MathUtil</code> là tên namespace do ta tự đặt. Truy cập thành phần thông qua dấu chấm, ví dụ <code>MathUtil.PI</code>.</p>
+
+<hr>
+<h2 id="sec4">4. Default Export</h2>
+    <div class="kn"><ol>
+        <li><b>Định nghĩa:</b> <code>export default</code> dùng để export một thành phần mặc định, thường là thành phần chính mà module muốn cung cấp.</li>
+        <li><b>Số lượng:</b> mỗi module chỉ có tối đa một default export, nhưng vẫn có thể kết hợp default export với nhiều named exports.</li>
+        <li><b>Cách import:</b> import default export không dùng dấu ngoặc nhọn <code>{}</code>. Tên nhận về do file import tự đặt, không cần trùng tên khai báo ở file export.</li>
+        <li><b>Phân biệt:</b> named export được nhận diện bằng tên; default export được nhận diện là giá trị mặc định của module.</li>
+    </ol></div>
+
+    <h3>- Ví dụ 4.1: Export default một function</h3>
+    <pre data-src="s10"></pre>
+    <script type="text/plain" id="s10">
+// greeting.js
+
+export default function greeting(name) {
+    return `Hello, ${name}!`;
+}
+    </script>
+
+    <h3>- Ví dụ 4.2: Import default export</h3>
+    <pre data-src="s11"></pre>
+    <script type="text/plain" id="s11">
+// index.js
+
+import sayHello from "./greeting.js";
+
+console.log(sayHello("Phong"));     // Hello, Phong!
+    </script>
+    <p><code>sayHello</code> không cần trùng với tên <code>greeting</code> trong file gốc. Ta có thể đặt tên import phù hợp với file đang sử dụng.</p>
+
+    <h3>- Ví dụ 4.3: Named export và Default export trong cùng một module</h3>
+    <pre data-src="s12"></pre>
+    <script type="text/plain" id="s12">
+// user.js
+
+export const role = "Student";
+
+export default class User {
+    constructor(name) {
+        this.name = name;
+    }
+}
+
+// index.js
+
+import User, { role } from "./user.js";
+
+const user = new User("Phong");
+
+console.log(user.name);     // Phong
+console.log(role);          // Student
+    </script>
+
+    <div class="vd">
+        <b>Bảng so sánh:</b>
+        <table>
+            <tr>
+                <th>Đặc điểm</th>
+                <th>Named export</th>
+                <th>Default export</th>
+            </tr>
+            <tr>
+                <td>Số lượng trong một file</td>
+                <td>Nhiều</td>
+                <td>Tối đa một</td>
+            </tr>
+            <tr>
+                <td>Cú pháp export</td>
+                <td><code>export { name }</code></td>
+                <td><code>export default value</code></td>
+            </tr>
+            <tr>
+                <td>Cú pháp import</td>
+                <td><code>import { name }</code></td>
+                <td><code>import name</code></td>
+            </tr>
+            <tr>
+                <td>Đổi tên khi import</td>
+                <td>Dùng <code>as</code></td>
+                <td>Đặt tên tùy ý trực tiếp</td>
+            </tr>
+        </table>
+    </div>
+
+<hr>
+<h2 id="sec5">5. Sử dụng ES6 Modules trong trình duyệt</h2>
+    <div class="kn"><ol>
+        <li><b>Điều kiện quan trọng:</b> khi nạp file JavaScript chính trong HTML, phải thêm <code>type="module"</code> vào thẻ <code>&lt;script&gt;</code>.</li>
+        <li><b>Vì sao:</b> trình duyệt cần biết file này chạy theo cơ chế JavaScript Module để cho phép sử dụng <code>import</code> và <code>export</code>.</li>
+        <li><b>Chạy bằng server:</b> không nên mở trực tiếp file HTML bằng đường dẫn <code>file://</code>. Hãy chạy dự án qua local development server, ví dụ Live Server trong VS Code.</li>
+        <li><b>Phạm vi:</b> các biến và function khai báo trong module không tự động trở thành biến toàn cục trên <code>window</code>.</li>
+    </ol></div>
+
+    <h3>- Ví dụ 5.1: Cấu trúc thư mục hoàn chỉnh</h3>
+    <pre data-src="s13"></pre>
+    <script type="text/plain" id="s13">
+my-project/
+│
+├── index.html
+├── index.js
+└── mathUtil.js
+    </script>
+
+    <h3>- Ví dụ 5.2: File HTML</h3>
+    <pre data-src="s14"></pre>
+    <script type="text/plain" id="s14">
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ES6 Modules</title>
+</head>
+<body>
+    <h1>ES6 Modules</h1>
+
+    <script type="module" src="./index.js"><\/script>
+</body>
+</html>
+    </script>
+
+    <h3>- Ví dụ 5.3: File index.js</h3>
+    <pre data-src="s15"></pre>
+    <script type="text/plain" id="s15">
+import {
+    PI,
+    getCircumference,
+    getArea,
+    getVolume
+} from "./mathUtil.js";
+
+console.log("PI:", PI);
+console.log("Circumference:", getCircumference(10));
+console.log("Area:", getArea(10));
+console.log("Volume:", getVolume(10));
+    </script>
+
+    <h3>- Ví dụ 5.4: File mathUtil.js</h3>
+    <pre data-src="s16"></pre>
+    <script type="text/plain" id="s16">
+export const PI = 3.14159;
+
+export function getCircumference(radius) {
+    return 2 * PI * radius;
+}
+
+export function getArea(radius) {
+    return PI * radius ** 2;
+}
+
+export function getVolume(radius) {
+    return 4 / 3 * PI * radius ** 3;
+}
+    </script>
+
+<hr>
+<h2 id="sec6">6. Những lưu ý quan trọng</h2>
+    <div class="kn"><ol>
+        <li><b>Không quên <code>type="module"</code>:</b> nếu thiếu thuộc tính này, trình duyệt sẽ không xử lý file chính như một ES module và có thể báo lỗi khi gặp <code>import</code>.</li>
+        <li><b>Ghi đúng đường dẫn:</b> <code>./mathUtil.js</code> khác với <code>mathUtil.js</code> trong nhiều ngữ cảnh phân giải module. Khi dùng đường dẫn tương đối trong trình duyệt, nên ghi rõ <code>./</code> và phần mở rộng <code>.js</code>.</li>
+        <li><b>Không chạy trực tiếp bằng file://:</b> module được nạp theo cơ chế bảo mật của trình duyệt. Dùng Live Server hoặc một HTTP server để chạy.</li>
+        <li><b>Import không phải copy-paste:</b> module nhập một binding được export từ module nguồn. Với named export, binding nhập là chỉ đọc từ phía module nhận.</li>
+        <li><b>Module có scope riêng:</b> khai báo trong module không tự động nằm trên <code>window</code>. Muốn chia sẻ giữa file, hãy export/import thay vì dựa vào biến toàn cục.</li>
+        <li><b>Module chạy ở strict mode:</b> JavaScript modules mặc định hoạt động trong strict mode, không cần tự viết <code>"use strict"</code>.</li>
+        <li><b>Không đặt import bên trong if/function:</b> static <code>import</code> phải nằm ở cấp cao nhất của module. Nếu cần nạp module theo điều kiện, tìm hiểu <code>import()</code> động ở phần nâng cao.</li>
+        <li><b>Không nhầm default và named:</b> <code>import { greeting }</code> khác <code>import greeting</code>. Dấu ngoặc nhọn phụ thuộc vào loại export.</li>
+    </ol></div>
+
+<hr>
+<h2 id="sec7">7. Bài tập tổng hợp</h2>
+    <p><b>Yêu cầu:</b> tạo một module <code>calculator.js</code> chứa các hàm cộng, trừ, nhân, chia. Export các hàm theo dạng named exports. Trong <code>index.js</code>, import các hàm và thực hiện phép tính với hai số <code>20</code> và <code>5</code>.</p>
+
+    <h3>- Gợi ý cấu trúc</h3>
+    <pre data-src="s17"></pre>
+    <script type="text/plain" id="s17">
+calculator-project/
+│
+├── index.html
+├── index.js
+└── calculator.js
+    </script>
+
+    <h3>- Gợi ý code calculator.js</h3>
+    <pre data-src="s18"></pre>
+    <script type="text/plain" id="s18">
+// Tự hoàn thiện các function rồi export chúng
+
+function add(a, b) {
+    // ...
+}
+
+function subtract(a, b) {
+    // ...
+}
+
+function multiply(a, b) {
+    // ...
+}
+
+function divide(a, b) {
+    // ...
+
+}
+
+export {
+    add,
+    subtract,
+    multiply,
+    divide
+};
+    </script>
+
+    <h3>- Gợi ý code index.js</h3>
+    <pre data-src="s19"></pre>
+    <script type="text/plain" id="s19">
+// Import các function từ calculator.js
+
+// Khai báo hai số a và b
+
+// In kết quả của 4 phép tính
+    </script>
+
+<script>
+// Đổ code từ các thẻ script type="text/plain" vào pre tương ứng
+document.querySelectorAll("pre[data-src]").forEach(function (pre) {
+    const source = byId(pre.dataset.src);
+
+    if (!source) {
+        console.warn(`Cannot find source element: ${pre.dataset.src}`);
+        return;
+    }
+
+    pre.textContent = source.textContent.trim().replaceAll("<\\/script>", "</script>");
+});
+</script>
+</body>
+</html>
+</body>
+</html>

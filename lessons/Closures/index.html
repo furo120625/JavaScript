@@ -52,10 +52,10 @@
     <h3>Ví dụ 1.1: Inner function truy cập biến của outer function</h3>
     <pre data-src="s1"></pre>
     <div class="vd">
-        <button type="button" id="lesson-button-s1">Chạy Ví dụ 1.1</button>
-        <p id="lesson-output-s1" class="out" aria-live="polite">Nhấn nút để chạy ví dụ.</p>
+        <button type="button" id="b1">Chạy Ví dụ 1.1</button>
+        <p id="o1" class="out" aria-live="polite">Nhấn nút để chạy ví dụ.</p>
     </div>
-    <script id="s1" type="text/plain">
+    <script id="s1">
 const message = "Goodbye";
 
 function outer() {
@@ -89,12 +89,12 @@ outer(); // Returns "Hello"
     <h3>Ví dụ 2.1: Tạo một counter bằng closure</h3>
     <pre data-src="s2"></pre>
     <div class="vd">
-        <button type="button" id="lesson-button-s2">Tạo counter và chạy 3 lần</button>
-        <button type="button" id="counter-increment" disabled>Increment</button>
-        <button type="button" id="counter-read" disabled>Get count</button>
-        <p id="lesson-output-s2" class="out" aria-live="polite">Nhấn nút tạo counter để bắt đầu.</p>
+        <button type="button" id="b2">Tạo counter và chạy 3 lần</button>
+        <button type="button" id="b2a" disabled>Increment</button>
+        <button type="button" id="b2b" disabled>Get count</button>
+        <p id="o2" class="out" aria-live="polite">Nhấn nút tạo counter để bắt đầu.</p>
     </div>
-    <script id="s2" type="text/plain">
+    <script id="s2">
 function createCounter() {
     let count = 0;
 
@@ -110,13 +110,15 @@ function createCounter() {
     return { increment, getCount };
 }
 
-const counter = createCounter();
+{
+    const counter = createCounter();
 
-counter.increment();
-counter.increment();
-counter.increment();
+    counter.increment();
+    counter.increment();
+    counter.increment();
 
-counter.getCount(); // 3
+    counter.getCount(); // 3
+}
     </script>
 
     <div class="kn">
@@ -134,16 +136,18 @@ counter.getCount(); // 3
     <p>Biến <code>count</code> được khai báo bên trong <code>createCounter()</code>. Code bên ngoài không thể truy cập trực tiếp bằng cách viết <code>counter.count</code>. Thay vào đó, nó phải tương tác thông qua các function được trả về.</p>
     <pre data-src="s3"></pre>
     <div class="vd">
-        <button type="button" id="lesson-button-s3">Kiểm tra quyền truy cập</button>
-        <p id="lesson-output-s3" class="out" aria-live="polite">Nhấn nút để kiểm tra.</p>
+        <button type="button" id="b3">Kiểm tra quyền truy cập</button>
+        <p id="o3" class="out" aria-live="polite">Nhấn nút để kiểm tra.</p>
     </div>
-    <script id="s3" type="text/plain">
-const counter = createCounter();
+    <script id="s3">
+{
+    const counter = createCounter();
 
-counter.increment();
+    counter.increment();
 
-counter.getCount(); // 1
-counter.count;      // undefined
+    counter.getCount(); // 1
+    counter.count;      // undefined
+}
     </script>
 
     <p><b>Lưu ý:</b> Đây là cách đóng gói dữ liệu thông qua closure, không phải cơ chế bảo mật tuyệt đối. Code bên ngoài vẫn có thể gọi những function mà ta chủ động cung cấp.</p>
@@ -155,14 +159,14 @@ counter.count;      // undefined
     <h3>Ví dụ 3.1: Quản lý điểm số của game</h3>
     <pre data-src="s4"></pre>
     <div class="vd">
-        <button type="button" id="lesson-button-s4">Khởi tạo game</button>
-        <button type="button" id="game-increase-5" disabled>Increase +5</button>
-        <button type="button" id="game-increase-6" disabled>Increase +6</button>
-        <button type="button" id="game-decrease-3" disabled>Decrease -3</button>
-        <button type="button" id="game-get-score" disabled>Get score</button>
-        <p id="lesson-output-s4" class="out" aria-live="polite">Nhấn nút khởi tạo game để bắt đầu.</p>
+        <button type="button" id="b4">Khởi tạo game</button>
+        <button type="button" id="b4a" disabled>Increase +5</button>
+        <button type="button" id="b4b" disabled>Increase +6</button>
+        <button type="button" id="b4c" disabled>Decrease -3</button>
+        <button type="button" id="b4d" disabled>Get score</button>
+        <p id="o4" class="out" aria-live="polite">Nhấn nút khởi tạo game để bắt đầu.</p>
     </div>
-    <script id="s4" type="text/plain">
+    <script id="s4">
 function createGame() {
     let score = 0;
 
@@ -183,13 +187,15 @@ function createGame() {
     return { increaseScore, decreaseScore, getScore };
 }
 
-const game = createGame();
+{
+    const game = createGame();
 
-game.increaseScore(5);
-game.increaseScore(6);
-game.decreaseScore(3);
+    game.increaseScore(5);
+    game.increaseScore(6);
+    game.decreaseScore(3);
 
-game.getScore(); // 8
+    game.getScore(); // 8
+}
     </script>
 
     <div class="kn">
@@ -267,8 +273,8 @@ game.getScore(); // 8
             output.textContent += values.join(" ") + "\n";
         }
 
-        document.getElementById("lesson-button-s1").addEventListener("click", function () {
-            const output = document.getElementById("lesson-output-s1");
+        document.getElementById("b1").addEventListener("click", function () {
+            const output = document.getElementById("o1");
             output.textContent = "";
 
             const message = "Goodbye";
@@ -287,9 +293,9 @@ game.getScore(); // 8
         });
 
         let counter = null;
-        const counterOutput = document.getElementById("lesson-output-s2");
-        const incrementButton = document.getElementById("counter-increment");
-        const readButton = document.getElementById("counter-read");
+        const counterOutput = document.getElementById("o2");
+        const incrementButton = document.getElementById("b2a");
+        const readButton = document.getElementById("b2b");
 
         function createCounter() {
             let count = 0;
@@ -306,7 +312,7 @@ game.getScore(); // 8
             return { increment, getCount };
         }
 
-        document.getElementById("lesson-button-s2").addEventListener("click", function () {
+        document.getElementById("b2").addEventListener("click", function () {
             counterOutput.textContent = "";
             counter = createCounter();
             incrementButton.disabled = false;
@@ -326,8 +332,8 @@ game.getScore(); // 8
             if (counter) writeOutput(counterOutput, "Current count: " + counter.getCount());
         });
 
-        document.getElementById("lesson-button-s3").addEventListener("click", function () {
-            const output = document.getElementById("lesson-output-s3");
+        document.getElementById("b3").addEventListener("click", function () {
+            const output = document.getElementById("o3");
             output.textContent = "";
 
             const privateCounter = createCounter();
@@ -339,12 +345,12 @@ game.getScore(); // 8
         });
 
         let game = null;
-        const gameOutput = document.getElementById("lesson-output-s4");
+        const gameOutput = document.getElementById("o4");
         const gameButtons = [
-            "game-increase-5",
-            "game-increase-6",
-            "game-decrease-3",
-            "game-get-score"
+            "b4a",
+            "b4b",
+            "b4c",
+            "b4d"
         ];
 
         function createGame() {
@@ -367,7 +373,7 @@ game.getScore(); // 8
             return { increaseScore, decreaseScore, getScore };
         }
 
-        document.getElementById("lesson-button-s4").addEventListener("click", function () {
+        document.getElementById("b4").addEventListener("click", function () {
             gameOutput.textContent = "";
             game = createGame();
             gameButtons.forEach(function (id) {
@@ -376,19 +382,19 @@ game.getScore(); // 8
             writeOutput(gameOutput, "Game initialized. Score: " + game.getScore() + "pts");
         });
 
-        document.getElementById("game-increase-5").addEventListener("click", function () {
+        document.getElementById("b4a").addEventListener("click", function () {
             if (game) game.increaseScore(5);
         });
 
-        document.getElementById("game-increase-6").addEventListener("click", function () {
+        document.getElementById("b4b").addEventListener("click", function () {
             if (game) game.increaseScore(6);
         });
 
-        document.getElementById("game-decrease-3").addEventListener("click", function () {
+        document.getElementById("b4c").addEventListener("click", function () {
             if (game) game.decreaseScore(3);
         });
 
-        document.getElementById("game-get-score").addEventListener("click", function () {
+        document.getElementById("b4d").addEventListener("click", function () {
             if (game) writeOutput(gameOutput, "Current score: " + game.getScore() + "pts");
         });
     </script>

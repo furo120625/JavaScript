@@ -62,5 +62,14 @@
     {
         "title": "Sorting & Shuffle an Array",
         "path": "lessons/Sort and Shuffle an Array/"
+    },
+    {
+        "title": "Error Handling",
+        "path": "lessons/Error Handling/"
+    },
+    {
+        "title": "DOM",
+        "path": "lessons/DOM/"
     }
 ]
+

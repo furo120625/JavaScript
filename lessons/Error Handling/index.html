@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Error Handling</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <style>
+        .out {
+            white-space: pre-line;
+        }
+
+        .vd input {
+            max-width: 180px;
+        }
+    </style>
+</head>
+
+<body class="lesson-page">
+    <a href="../../index.html">← Back to lessons</a>
+    <h1>JavaScript Error Handling</h1>
+
+    <p>
+        Error Handling (xử lý lỗi) là cách kiểm soát những lỗi có thể xảy ra
+        trong quá trình chương trình thực thi. Thay vì để lỗi không được xử lý
+        làm gián đoạn chương trình, ta có thể bắt lỗi và phản hồi phù hợp.
+    </p>
+
+    <p>
+        Nội dung bài học dựa trên phần Error Objects and How to Handle Them trong
+        <a href="https://www.youtube.com/watch?v=lfmg-EJ8gm4" target="_blank" rel="noopener noreferrer">
+            JavaScript Full Course for free
+        </a>.
+    </p>
+
+    <p>
+        <a href="#sec1">1. Error Object</a> |
+        <a href="#sec2">2. Các loại lỗi</a> |
+        <a href="#sec3">3. try...catch</a> |
+        <a href="#sec4">4. finally</a> |
+        <a href="#sec5">5. throw new Error()</a> |
+        <a href="#sec6">6. Quy trình xử lý lỗi</a> |
+        <a href="#sec7">7. Tổng kết</a>
+    </p>
+
+    <hr>
+
+    <h2 id="sec1">1. Error Object</h2>
+
+    <div class="kn">
+        <ol>
+            <li>
+                <b>Error:</b> là một object được tạo ra để biểu diễn một vấn đề
+                xảy ra trong chương trình.
+            </li>
+            <li>
+                <b>Nguyên nhân thường gặp:</b> dữ liệu người dùng nhập vào,
+                kết nối mạng, Promise bị từ chối hoặc vấn đề bảo mật.
+            </li>
+            <li>
+                <b>Uncaught Error:</b> lỗi không được xử lý có thể làm gián đoạn
+                luồng thực thi. Những câu lệnh phía sau vị trí phát sinh lỗi
+                sẽ không tiếp tục chạy trong cùng luồng đó.
+            </li>
+            <li>
+                <b>Error types:</b> JavaScript có nhiều loại lỗi, chẳng hạn
+                <code>TypeError</code> và <code>ReferenceError</code>.
+            </li>
+        </ol>
+    </div>
+
+    <h3>Ví dụ 1.1: TypeError</h3>
+
+    <p>
+        <code>console.log()</code> là một method hợp lệ. Tuy nhiên,
+        <code>console.leg()</code> không tồn tại. Khi gọi một method không tồn tại,
+        JavaScript có thể phát sinh <code>TypeError</code>.
+    </p>
+
+    <pre data-src="s1"></pre>
+
+    <div class="vd">
+        <button type="button" id="b1">Thử tạo TypeError</button>
+        <p id="o1" class="out" aria-live="polite">Nhấn nút để xem lỗi.</p>
+    </div>
+
+    <script id="s1">
+(function () {
+    function runWithoutHandling() {
+        console.log("Hello");
+        console.leg("This method does not exist");
+        console.log("You have reached the end");
+    }
+
+    document.getElementById("b1").addEventListener("click", function () {
+        const output = document.getElementById("o1");
+
+        try {
+            runWithoutHandling();
+            output.textContent = "Chương trình đã chạy hết.";
+        } catch (error) {
+            output.textContent =
+                "Error name: " + error.name +
+                "\nError message: " + error.message +
+                "\n\nCâu lệnh phía sau console.leg() không được thực thi.";
+        }
+    });
+})();
+    </script>
+
+    <h3>Ví dụ 1.2: ReferenceError</h3>
+
+    <p>
+        <code>ReferenceError</code> thường xuất hiện khi chương trình tham chiếu
+        đến một biến hoặc định danh không tồn tại trong phạm vi truy cập.
+    </p>
+
+    <pre data-src="s2"></pre>
+
+    <div class="vd">
+        <button type="button" id="b2">Thử tạo ReferenceError</button>
+        <p id="o2" class="out" aria-live="polite">Nhấn nút để xem lỗi.</p>
+    </div>
+
+    <script id="s2">
+(function () {
+    function accessUndefinedVariable() {
+        console.log(x);
+    }
+
+    document.getElementById("b2").addEventListener("click", function () {
+        const output = document.getElementById("o2");
+
+        try {
+            accessUndefinedVariable();
+            output.textContent = "Chương trình đã chạy hết.";
+        } catch (error) {
+            output.textContent =
+                "Error name: " + error.name +
+                "\nError message: " + error.message +
+                "\n\nBiến x chưa được khai báo.";
+        }
+    });
+})();
+    </script>
+
+    <div class="note">
+        <b>Điểm cần nhớ:</b> nếu các lỗi trên không được bắt bằng cơ chế xử lý lỗi,
+        chúng có thể làm chương trình dừng trước khi chạy đến những câu lệnh tiếp theo.
+        Hai nút phía trên chủ động bắt lỗi để minh họa mà không làm hỏng trang bài học.
+    </div>
+
+
+    <hr>
+
+    <h2 id="sec2">2. Các loại lỗi trong JavaScript</h2>
+
+    <p>
+        JavaScript có nhiều loại lỗi khác nhau. Mỗi loại thường cho biết một nhóm
+        vấn đề cụ thể trong quá trình viết hoặc thực thi chương trình.
+    </p>
+
+    <table>
+        <thead>
+            <tr><th>Loại lỗi</th><th>Nguyên nhân thường gặp</th><th>Ví dụ</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>ReferenceError</code></td><td>Tham chiếu đến biến không tồn tại hoặc chưa được khởi tạo.</td><td><code>console.log(x)</code> khi chưa khai báo <code>x</code>.</td></tr>
+            <tr><td><code>TypeError</code></td><td>Thực hiện thao tác không hợp lệ trên một kiểu dữ liệu.</td><td>Gọi một giá trị không phải function như function.</td></tr>
+            <tr><td><code>RangeError</code></td><td>Giá trị nằm ngoài phạm vi hợp lệ.</td><td><code>new Array(-1)</code>.</td></tr>
+            <tr><td><code>URIError</code></td><td>Sử dụng URI function với URI không hợp lệ.</td><td><code>decodeURI("%%%")</code>.</td></tr>
+            <tr><td><code>SyntaxError</code></td><td>Mã nguồn vi phạm quy tắc cú pháp JavaScript.</td><td>Thiếu dấu đóng ngoặc hoặc dấu nháy.</td></tr>
+            <tr><td><code>EvalError</code></td><td>Loại lỗi liên quan đến <code>eval()</code>, hiện đã lỗi thời.</td><td>JavaScript hiện đại không còn tự phát sinh loại lỗi này trong các trường hợp thông thường.</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Ví dụ 2.1: ReferenceError khi truy cập biến trước khi khởi tạo</h3>
+
+    <p>
+        Với <code>let</code> và <code>const</code>, biến tồn tại trong phạm vi block
+        nhưng chưa thể được truy cập trước dòng khai báo. Khoảng thời gian này được
+        gọi là <b>Temporal Dead Zone (TDZ)</b>.
+    </p>
+
+    <pre data-src="s3"></pre>
+
+    <div class="vd">
+        <button type="button" id="b8">Thử truy cập biến trong TDZ</button>
+        <p id="o8" class="out" aria-live="polite">Nhấn nút để xem kết quả.</p>
+    </div>
+
+    <script id="s3">
+(function () {
+    document.getElementById("b8").addEventListener("click", function () {
+        const output = document.getElementById("o8");
+
+        try {
+            let x = y;
+            let y = 5;
+            output.textContent = "x = " + x;
+        } catch (error) {
+            output.textContent =
+                error.name + ": " + error.message +
+                "\nBiến y đã được khai báo trong block nhưng chưa được khởi tạo tại thời điểm truy cập.";
+        }
+    });
+})();
+    </script>
+
+    <h3>Ví dụ 2.2: RangeError</h3>
+
+    <p>
+        <code>RangeError</code> xảy ra khi một giá trị nằm ngoài phạm vi mà một thao tác
+        cho phép. Ví dụ, độ dài của Array không thể là số âm; tham số của
+        <code>toPrecision()</code> phải nằm trong khoảng từ 1 đến 100.
+    </p>
+
+    <pre data-src="s4"></pre>
+
+    <div class="vd">
+        <button type="button" id="b9">Thử new Array(-1)</button>
+        <button type="button" id="b9a">Thử toPrecision(500)</button>
+        <p id="o9" class="out" aria-live="polite">Chọn một ví dụ để xem RangeError.</p>
+    </div>
+
+    <script id="s4">
+(function () {
+    const output = document.getElementById("o9");
+
+    function runRangeError(callback) {
+        try {
+            callback();
+            output.textContent = "Không phát sinh lỗi.";
+        } catch (error) {
+            output.textContent = error.name + ": " + error.message;
+        }
+    }
+
+    document.getElementById("b9").addEventListener("click", function () {
+        runRangeError(function () {
+            new Array(-1);
+        });
+    });
+
+    document.getElementById("b9a").addEventListener("click", function () {
+        runRangeError(function () {
+            (1).toPrecision(500);
+        });
+    });
+})();
+    </script>
+
+    <h3>Ví dụ 2.3: URIError</h3>
+
+    <p>
+        <code>URIError</code> có thể xảy ra khi truyền chuỗi URI không hợp lệ vào
+        các hàm như <code>decodeURI()</code> hoặc <code>decodeURIComponent()</code>.
+        Trong ví dụ này, chuỗi <code>%%%</code> không phải chuỗi mã hóa URI hợp lệ.
+    </p>
+
+    <pre data-src="s5"></pre>
+
+    <div class="vd">
+        <button type="button" id="b10">Thử decodeURI("%%%")</button>
+        <p id="o10" class="out" aria-live="polite">Nhấn nút để thử giải mã URI không hợp lệ.</p>
+    </div>
+
+    <script id="s5">
+(function () {
+    document.getElementById("b10").addEventListener("click", function () {
+        const output = document.getElementById("o10");
+
+        try {
+            decodeURI("%%%");
+            output.textContent = "Giải mã thành công.";
+        } catch (error) {
+            output.textContent = error.name + ": " + error.message;
+        }
+    });
+})();
+    </script>
+
+    <h3>Ví dụ 2.4: SyntaxError</h3>
+
+    <p>
+        <code>SyntaxError</code> xuất hiện khi mã nguồn không tuân thủ cú pháp JavaScript.
+        Khác với những lỗi runtime ở các ví dụ trước, lỗi cú pháp trong một script
+        thông thường được phát hiện khi JavaScript engine phân tích mã, trước khi
+        script bắt đầu chạy.
+    </p>
+
+    <pre data-src="s6"></pre>
+
+    <script id="s6">
+// Ví dụ sau có cú pháp không hợp lệ:
+// let firstName = "John);
+
+// Ví dụ đúng:
+let firstName = "John";
+    </script>
+
+    <div class="note">
+        <b>Vì sao try...catch không bắt được SyntaxError trong cùng script?</b>
+        <ul>
+            <li>JavaScript phải phân tích cú pháp script trước khi thực thi.</li>
+            <li>Nếu script có lỗi cú pháp, quá trình thực thi script đó không bắt đầu.</li>
+            <li>Vì vậy, đặt một dòng code sai cú pháp bên trong <code>try</code> không giúp <code>catch</code> xử lý được lỗi đó.</li>
+            <li>Đoạn code sai cú pháp ở trên được đặt trong comment để trang bài học vẫn chạy bình thường.</li>
+        </ul>
+    </div>
+
+    <h3>Ví dụ 2.5: EvalError</h3>
+
+    <p>
+        <code>EvalError</code> từng được định nghĩa là lỗi liên quan đến hàm
+        <code>eval()</code>. Tuy nhiên, theo JavaScript hiện đại, loại lỗi này
+        được giữ lại chủ yếu vì lý do tương thích ngược và không còn được tự động
+        phát sinh trong các trường hợp thông thường. Khi code truyền vào
+        <code>eval()</code> có cú pháp sai, lỗi thường gặp là <code>SyntaxError</code>.
+    </p>
+
+    <div class="note">
+        <b>Ghi chú:</b> W3Schools liệt kê <code>EvalError</code> trong danh sách loại lỗi,
+        đồng thời đánh dấu đây là loại lỗi deprecated. Vì vậy, bạn nên biết tên gọi
+        và trạng thái của nó, nhưng không cần ưu tiên sử dụng trong code mới.
+    </div>
+
+    <hr>
+
+    <h2 id="sec3">3. try...catch</h2>
+
+    <div class="kn">
+        <ol>
+            <li>
+                <b><code>try</code> block:</b> đặt những câu lệnh có khả năng phát sinh lỗi
+                vào bên trong khối này.
+            </li>
+            <li>
+                <b><code>catch</code> block:</b> được thực thi khi có lỗi xảy ra trong
+                <code>try</code>. Tham số của <code>catch</code> nhận Error Object.
+            </li>
+            <li>
+                <b><code>error</code>:</b> có thể sử dụng các thuộc tính như
+                <code>error.name</code> và <code>error.message</code> để xem loại lỗi
+                và thông báo lỗi.
+            </li>
+            <li>
+                <b><code>console.error()</code>:</b> thường được dùng để ghi nhận lỗi
+                trong console, giúp việc debug rõ ràng hơn.
+            </li>
+        </ol>
+    </div>
+
+    <h3>Ví dụ 2.1: Bắt lỗi bằng try...catch</h3>
+
+    <p>
+        Khi câu lệnh trong <code>try</code> phát sinh lỗi, chương trình chuyển sang
+        <code>catch</code>. Sau khi lỗi được xử lý, các câu lệnh phía sau vẫn có thể
+        tiếp tục thực thi.
+    </p>
+
+    <pre data-src="s7"></pre>
+
+    <div class="vd">
+        <button type="button" id="b3">Chạy try...catch</button>
+        <p id="o3" class="out" aria-live="polite">Nhấn nút để chạy ví dụ.</p>
+    </div>
+
+    <script id="s7">
+(function () {
+    document.getElementById("b3").addEventListener("click", function () {
+        const output = document.getElementById("o3");
+        let result = "";
+
+        try {
+            result += "try: Bắt đầu thực thi.\n";
+            console.log(missingVariable);
+            result += "try: Câu lệnh này không được chạy.\n";
+        } catch (error) {
+            console.error(error);
+            result +=
+                "catch: Đã bắt được lỗi.\n" +
+                "Error name: " + error.name + "\n" +
+                "Error message: " + error.message + "\n";
+        }
+
+        result += "Chương trình tiếp tục chạy đến cuối.";
+        output.textContent = result;
+    });
+})();
+    </script>
+
+    <div class="note">
+        <b>Lưu ý:</b> đặt trong <code>try</code> những đoạn code thực sự có khả năng
+        phát sinh lỗi. Không nên dùng <code>try...catch</code> để che giấu mọi lỗi
+        hoặc thay thế việc kiểm tra và sửa nguyên nhân gốc.
+    </div>
+
+    <hr>
+
+    <h2 id="sec4">4. finally</h2>
+
+    <div class="kn">
+        <ol>
+            <li>
+                <b><code>finally</code> block:</b> luôn được thực thi sau
+                <code>try</code> và <code>catch</code>, bất kể có lỗi xảy ra hay không.
+            </li>
+            <li>
+                <b>Mục đích:</b> thường dùng để dọn dẹp tài nguyên, chẳng hạn đóng file,
+                đóng kết nối hoặc giải phóng tài nguyên sau khi sử dụng.
+            </li>
+        </ol>
+    </div>
+
+    <h3>Ví dụ 3.1: finally luôn được thực thi</h3>
+
+    <p>
+        Thử chạy hai trường hợp: một trường hợp phát sinh lỗi và một trường hợp
+        không phát sinh lỗi. Trong cả hai trường hợp, khối <code>finally</code>
+        đều được thực thi.
+    </p>
+
+    <pre data-src="s8"></pre>
+
+    <div class="vd">
+        <button type="button" id="b4">Chạy trường hợp có lỗi</button>
+        <button type="button" id="b4a">Chạy trường hợp không lỗi</button>
+        <p id="o4" class="out" aria-live="polite">Chọn một trường hợp để chạy.</p>
+    </div>
+
+    <script id="s8">
+(function () {
+    function runFinallyDemo(shouldThrow) {
+        const output = document.getElementById("o4");
+        let result = "";
+
+        try {
+            result += "try: Bắt đầu.\n";
+
+            if (shouldThrow) {
+                throw new Error("An example error occurred");
+            }
+
+            result += "try: Không có lỗi xảy ra.\n";
+        } catch (error) {
+            result += "catch: " + error.message + "\n";
+        } finally {
+            result += "finally: Khối này luôn được thực thi.\n";
+        }
+
+        result += "Chương trình kết thúc.";
+        output.textContent = result;
+    }
+
+    document.getElementById("b4").addEventListener("click", function () {
+        runFinallyDemo(true);
+    });
+
+    document.getElementById("b4a").addEventListener("click", function () {
+        runFinallyDemo(false);
+    });
+})();
+    </script>
+
+    <hr>
+
+    <h2 id="sec5">5. Chủ động tạo lỗi bằng throw new Error()</h2>
+
+    <div class="kn">
+        <ol>
+            <li>
+                <b><code>throw</code>:</b> dùng để chủ động phát sinh một lỗi.
+            </li>
+            <li>
+                <b><code>new Error(message)</code>:</b> tạo một Error Object mới,
+                trong đó <code>message</code> là nội dung thông báo lỗi.
+            </li>
+            <li>
+                <b>Kết hợp:</b> sử dụng <code>throw new Error("...")</code> khi chương trình
+                phát hiện một tình huống không hợp lệ và muốn chuyển sang cơ chế xử lý lỗi.
+            </li>
+        </ol>
+    </div>
+
+    <h3>Ví dụ 4.1: Không thể chia cho 0</h3>
+
+    <p>
+        Trong JavaScript, phép chia một Number cho 0 có thể trả về
+        <code>Infinity</code> thay vì tự động phát sinh Error. Vì vậy, nếu muốn
+        coi đây là dữ liệu không hợp lệ, ta cần chủ động kiểm tra và ném lỗi.
+    </p>
+
+    <pre data-src="s9"></pre>
+
+    <div class="vd">
+        <label for="i5a">Dividend (số bị chia):</label>
+        <input id="i5a" type="number" value="10">
+
+        <label for="i5b">Divisor (số chia):</label>
+        <input id="i5b" type="number" value="2">
+
+        <button type="button" id="b5">Thực hiện phép chia</button>
+        <p id="o5" class="out" aria-live="polite">Nhập hai số và thực hiện phép chia.</p>
+    </div>
+
+    <script id="s9">
+(function () {
+    document.getElementById("b5").addEventListener("click", function () {
+        const dividend = Number(document.getElementById("i5a").value);
+        const divisor = Number(document.getElementById("i5b").value);
+        const output = document.getElementById("o5");
+
+        try {
+            if (Number.isNaN(dividend) || Number.isNaN(divisor)) {
+                throw new Error("Values must be a number");
+            }
+
+            if (divisor === 0) {
+                throw new Error("You can't divide by zero");
+            }
+
+            output.textContent =
+                "Result: " + dividend / divisor;
+        } catch (error) {
+            console.error(error);
+            output.textContent =
+                "Caught error: " + error.message;
+        }
+    });
+})();
+    </script>
+
+    <h3>Ví dụ 4.2: Dữ liệu nhập vào không phải là số</h3>
+
+    <p>
+        Người dùng có thể nhập dữ liệu không phải số. Ta chuyển dữ liệu sang Number,
+        sau đó kiểm tra bằng <code>Number.isNaN()</code>. Nếu dữ liệu không hợp lệ,
+        chủ động tạo lỗi để <code>catch</code> xử lý.
+    </p>
+
+    <pre data-src="s10"></pre>
+
+    <div class="vd">
+        <label for="i6a">Dividend:</label>
+        <input id="i6a" type="text" value="12">
+
+        <label for="i6b">Divisor:</label>
+        <input id="i6b" type="text" value="Pizza">
+
+        <button type="button" id="b6">Kiểm tra dữ liệu</button>
+        <p id="o6" class="out" aria-live="polite">Thử nhập Pizza hoặc một giá trị không phải số.</p>
+    </div>
+
+    <script id="s10">
+(function () {
+    document.getElementById("b6").addEventListener("click", function () {
+        const dividend = Number(document.getElementById("i6a").value);
+        const divisor = Number(document.getElementById("i6b").value);
+        const output = document.getElementById("o6");
+
+        try {
+            if (Number.isNaN(dividend) || Number.isNaN(divisor)) {
+                throw new Error("Values must be a number");
+            }
+
+            if (divisor === 0) {
+                throw new Error("You can't divide by zero");
+            }
+
+            output.textContent =
+                "Valid input.\nResult: " + dividend / divisor;
+        } catch (error) {
+            console.error(error);
+            output.textContent =
+                error.name + ": " + error.message;
+        }
+    });
+})();
+    </script>
+
+    <div class="note">
+        <b>Phân biệt hai trường hợp:</b>
+        <ul>
+            <li>
+                <code>Number("Pizza")</code> trả về <code>NaN</code>. Đây là một giá trị
+                thuộc kiểu Number, không phải một Error Object tự động được ném ra.
+            </li>
+            <li>
+                <code>throw new Error("Values must be a number")</code> chủ động tạo
+                Error Object để chương trình xử lý tình huống dữ liệu không hợp lệ.
+            </li>
+        </ul>
+    </div>
+
+    <hr>
+
+    <h2 id="sec6">6. Quy trình xử lý lỗi</h2>
+
+    <ol>
+        <li>Xác định đoạn code có khả năng phát sinh lỗi.</li>
+        <li>Đặt đoạn code đó trong khối <code>try</code>.</li>
+        <li>Sử dụng <code>catch(error)</code> để nhận và xử lý Error Object.</li>
+        <li>Dùng <code>console.error(error)</code> khi cần ghi nhận lỗi để debug.</li>
+        <li>Sử dụng <code>finally</code> nếu cần thực hiện công việc dọn dẹp bất kể có lỗi hay không.</li>
+        <li>Dùng <code>throw new Error()</code> khi cần chủ động báo một tình huống không hợp lệ.</li>
+    </ol>
+
+    <h3>Ví dụ 5.1: Cấu trúc tổng quát</h3>
+
+    <pre data-src="s11"></pre>
+
+    <script id="s11">
+function runExample() {
+    try {
+        // Code có khả năng phát sinh lỗi.
+    } catch (error) {
+        // Xử lý Error Object.
+        console.error(error);
+    } finally {
+        // Công việc dọn dẹp, luôn được thực thi.
+    }
+}
+
+function validateInput(value) {
+    if (!value) {
+        throw new Error("Error message");
+    }
+}
+    </script>
+
+    <hr>
+
+    <h2 id="sec7">7. Tổng kết</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Thành phần</th>
+                <th>Công dụng</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>Error</code></td>
+                <td>Object biểu diễn một vấn đề xảy ra trong chương trình.</td>
+            </tr>
+            <tr>
+                <td><code>TypeError</code></td>
+                <td>Một loại lỗi, ví dụ gọi một method không tồn tại.</td>
+            </tr>
+            <tr>
+                <td><code>ReferenceError</code></td>
+                <td>Một loại lỗi, ví dụ tham chiếu đến biến chưa được khai báo.</td>
+            </tr>
+            <tr>
+                <td><code>RangeError</code>, <code>URIError</code>, <code>SyntaxError</code></td>
+                <td>Các loại lỗi khác nhau theo nguyên nhân phát sinh.</td>
+            </tr>
+            <tr>
+                <td><code>try</code></td>
+                <td>Chứa đoạn code có khả năng phát sinh lỗi.</td>
+            </tr>
+            <tr>
+                <td><code>catch(error)</code></td>
+                <td>Bắt Error Object và xử lý lỗi.</td>
+            </tr>
+            <tr>
+                <td><code>finally</code></td>
+                <td>Luôn thực thi sau try/catch, thường dùng để dọn dẹp tài nguyên.</td>
+            </tr>
+            <tr>
+                <td><code>throw</code></td>
+                <td>Chủ động phát sinh lỗi.</td>
+            </tr>
+            <tr>
+                <td><code>new Error(message)</code></td>
+                <td>Tạo Error Object với thông báo cụ thể.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="kn">
+        <b>Những điểm cần nhớ:</b>
+        <ul>
+            <li>Lỗi không được xử lý có thể làm gián đoạn luồng thực thi của chương trình.</li>
+            <li><code>try...catch</code> giúp bắt và xử lý lỗi thay vì để lỗi không được xử lý.</li>
+            <li><code>finally</code> luôn chạy, dù có lỗi hay không.</li>
+            <li><code>throw new Error()</code> cho phép chủ động báo lỗi khi dữ liệu hoặc trạng thái không hợp lệ.</li>
+            <li>Kiểm tra dữ liệu đầu vào trước khi thực hiện các phép tính hoặc thao tác quan trọng.</li>
+        </ul>
+    </div>
+
+    <script>
+        document.querySelectorAll("pre[data-src]").forEach(function (pre) {
+            const source = document.getElementById(pre.dataset.src);
+
+            if (source) {
+                pre.textContent = source.textContent.trim();
+            }
+        });
+    </script>
+</body>
+</html>
